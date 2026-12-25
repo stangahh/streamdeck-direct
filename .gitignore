@@ -1,0 +1,12 @@
+.venv/
+out/
+__pycache__/
+*.pyc
+assets/panel-cache-*.pkl
+assets/icons/
+video/
+state.json
+*.log
+hidapi.dll
+pages.yaml
+AGENTS.local.md

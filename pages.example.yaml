@@ -1,0 +1,89 @@
+# Example layout for a 15-key (5 columns x 3 rows) Stream Deck. Copy to pages.yaml and edit; pages.yaml is
+# used when present and is git-ignored, so your personal layout stays out of the repository.
+#
+# at: [row, col]    label: "TEXT"    sub: "small line"    color: palette key (accent colour)
+# icon: an app icon in assets/icons/<name>.png (see extract_icons.py) or a glyph name from render.GLYPHS
+# one action per button:  goto: <page number> | run: "<shell command>" | url: "<uri>" | launch: <paths key or file>
+#                         | brightness: <0-100> | cycle_bg: true
+# focus: "Name.exe" or "title:<regex>" brings the launched app to the front
+# hidden: true = no image, but the key still works
+# live tiles: value: "<text with $(custom:stat) and $(internal:time_hm|time_hms|date_weekday|date_d)>" (+ value2)
+#   stats: cpu ram gpu gpu_temp cpu_temp disk_<letter> net_down net_up ping uptime
+#   sample: text used by preview.py
+
+palette:
+  nav:   "#14b8a6"
+  dash:  "#38bdf8"
+  app:   "#4ade80"
+  media: "#60a5fa"
+  sys:   "#f87171"
+  info:  "#94a3b8"
+
+# Named launch targets for `launch:`. Environment variables are expanded.
+# extract_icons.py turns each key into assets/icons/<key>.png when the shortcut exists.
+paths:
+  discord: '%APPDATA%\Microsoft\Windows\Start Menu\Programs\Discord Inc\Discord.lnk'
+  vscode:  '%ProgramData%\Microsoft\Windows\Start Menu\Programs\Visual Studio Code\Visual Studio Code.lnk'
+  obs:     '%ProgramData%\Microsoft\Windows\Start Menu\Programs\OBS Studio\OBS Studio (64bit).lnk'
+  steam:   '%ProgramData%\Microsoft\Windows\Start Menu\Programs\Steam\Steam.lnk'
+
+disks: ["C:"]      # drives whose usage is available as $(custom:disk_c) etc.
+brightness: 70     # deck brightness at start
+start: 2           # page shown at launch
+
+pages:
+  - number: 1
+    name: Home
+    buttons:
+      - {at: [0,0], label: "DASHBOARD", icon: dashboard, color: dash, goto: 2}
+      - {at: [0,1], label: "APPS",      icon: apps,      color: app,  goto: 3}
+      - {at: [0,2], label: "SYSTEM",    icon: system,    color: sys,  goto: 4}
+      - {at: [1,0], label: "TIME", color: info, value: "$(internal:time_hm)", sample: "14:32",
+         value2: "$(internal:date_weekday)", sample2: "Thursday"}
+      - {at: [1,1], label: "LOCK", icon: lock, color: sys, run: 'rundll32.exe user32.dll,LockWorkStation'}
+
+  - number: 2
+    name: Dashboard
+    panel:
+      rows: 3
+      direct_fps: 20
+      # The top-right key cycles through these. Each is rendered to assets/panel-cache-<name>.pkl
+      # (automatically on first use for procedural ones, or with build_cache.py [name]).
+      backgrounds:
+        - {name: neon, direct_frames: 120}
+        # Video example (put the clip under video/ first):
+        # - {name: forest, art: video, video: video/forest.mp4, speed: 0.7, trim: 12, dim: 0.85, card_alpha: 125}
+    # tiles sit in the middle three columns; the outer columns show the background
+    buttons:
+      - {at: [0,1], label: "CPU", icon: chart, color: dash, value: "$(custom:cpu)%", sample: "42%"}
+      - {at: [0,2], label: "RAM", icon: chart, color: dash, value: "$(custom:ram)%", sample: "61%"}
+      - {at: [0,3], label: "GPU", icon: chart, color: dash, value: "$(custom:gpu)%", sample: "38%"}
+      - {at: [1,1], label: "C:", color: info, value: "$(custom:disk_c)%", value2: "used", sample: "71%", sample2: "used"}
+      - {at: [1,2], label: "DOWN", color: media, value: "$(custom:net_down)", value2: "MB/s", sample: "18", sample2: "MB/s"}
+      - {at: [1,3], label: "UP",   color: media, value: "$(custom:net_up)",   value2: "MB/s", sample: "2.1", sample2: "MB/s"}
+      - {at: [2,1], label: "CPU TEMP", icon: chart, color: dash, value: "$(custom:cpu_temp)°", sample: "54°"}
+      - {at: [2,2], label: "GPU TEMP", icon: chart, color: dash, value: "$(custom:gpu_temp)°", sample: "57°"}
+      - {at: [2,3], label: "PING", color: info, value: "$(custom:ping)", value2: "ms", sample: "12", sample2: "ms"}
+      - {at: [2,0], hidden: true, goto: 1}          # bottom-left corner: Home
+      - {at: [0,4], hidden: true, cycle_bg: true}   # top-right corner: next background
+
+  - number: 3
+    name: Apps
+    buttons:
+      - {at: [0,0], label: "DISCORD",  icon: discord,  color: app, launch: discord, focus: Discord.exe}
+      - {at: [0,1], label: "VS CODE",  icon: vscode,   color: app, launch: vscode,  focus: Code.exe}
+      - {at: [0,2], label: "OBS",      icon: obs,      color: app, launch: obs,     focus: obs64.exe}
+      - {at: [0,3], label: "STEAM",    icon: steam,    color: app, launch: steam,   focus: "title:^Steam$"}
+      - {at: [1,0], label: "TERMINAL", icon: terminal, color: app, run: 'start "" wt.exe', focus: WindowsTerminal.exe}
+      - {at: [1,1], label: "SPOTIFY",  icon: music,    color: app, url: 'spotify:', focus: Spotify.exe}
+      - {at: [2,0], label: "HOME",     icon: home,     color: nav, goto: 1}
+
+  - number: 4
+    name: System
+    buttons:
+      - {at: [0,0], label: "LOCK",     icon: lock,     color: sys,  run: 'rundll32.exe user32.dll,LockWorkStation'}
+      - {at: [0,1], label: "SETTINGS", icon: settings, color: info, url: 'ms-settings:'}
+      - {at: [1,0], label: "DECK", sub: "25%",  icon: display, color: info, brightness: 25}
+      - {at: [1,1], label: "DECK", sub: "50%",  icon: display, color: info, brightness: 50}
+      - {at: [1,2], label: "DECK", sub: "100%", icon: display, color: info, brightness: 100}
+      - {at: [2,0], label: "HOME",    icon: home,    color: nav, goto: 1}
