@@ -1,7 +1,7 @@
 """Render PNG previews of the pages (no deck needed) -> out/preview-*.png.
   preview.py            static pages + one frame of every Dashboard background (needs build_cache.py output)
 Live values use each tile's `sample:` text."""
-import pickle
+import pickle, sys
 from pathlib import Path
 
 from PIL import Image
@@ -39,4 +39,22 @@ for p in cfg["pages"]:
             sheet(tiles).save(OUT / f"preview-{p['name'].lower()}-{bg['name']}.png")
     else:
         sheet({tuple(b["at"]): render.face(b, acc(b), preview=True) for b in p["buttons"]}).save(OUT / f"preview-{p['name'].lower()}.png")
+if "--docs" in sys.argv:    # one overview image of every page, for the README
+    from PIL import ImageDraw
+    names = [p["name"] for p in cfg["pages"]]
+    shots = []
+    for n in names:
+        f = next(OUT.glob(f"preview-{n.lower()}*.png"))
+        shots.append((n, Image.open(f)))
+    w, h = shots[0][1].size
+    cols, pad, cap = 2, 24, 34
+    rows_n = (len(shots) + cols - 1) // cols
+    img = Image.new("RGB", (cols * (w + pad) + pad, rows_n * (h + cap + pad) + pad), (24, 24, 27))
+    d = ImageDraw.Draw(img)
+    for i, (n, im) in enumerate(shots):
+        x, y = pad + (i % cols) * (w + pad), pad + (i // cols) * (h + cap + pad)
+        d.text((x + 4, y + 4), f"{i + 1}. {n}", font=render.font("seguisb.ttf", 22), fill=(226, 232, 240))
+        img.paste(im, (x, y + cap))
+    (HERE / "docs").mkdir(exist_ok=True)
+    img.save(HERE / "docs/preview.png", optimize=True)
 print("wrote", *sorted(x.name for x in OUT.glob("preview-*.png")), sep="\n  ")

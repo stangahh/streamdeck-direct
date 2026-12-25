@@ -125,10 +125,8 @@ def face(b, accent, preview=False, live=None):
         ai = app_icon(icon, 150) if icon else None
         if ai:
             art = ai
-        elif icon in GLYPHS:
-            art = glyph_img(GLYPHS[icon], 104, mix(accent, (255, 255, 255), 0.35))
-        elif icon and "%" in icon:
-            pass
+        elif icon in GLYPHS or icon:    # unknown icon names (no PNG yet) show a generic app glyph
+            art = glyph_img(GLYPHS.get(icon, GLYPHS["apps"]), 104, mix(accent, (255, 255, 255), 0.35))
         cy = 106 if (main or sub) else 144
         if art:
             paste_shadowed(img, art, (S // 2, cy))
@@ -210,7 +208,7 @@ def panel_frame(t, F, cols, rows, cards, art=None, card_alpha=78):
         icon, sub = extra.get("icon"), extra.get("sub", "")
         cx, y0 = cc * S + S // 2, rr * S
         ai = app_icon(icon, 150) if icon else None
-        art_img = ai or (glyph_img(GLYPHS[icon], 104, mix(accent, (255, 255, 255), 0.35)) if icon in GLYPHS else None)
+        art_img = ai or (glyph_img(GLYPHS.get(icon, GLYPHS["apps"]), 104, mix(accent, (255, 255, 255), 0.35)) if icon else None)
         if art_img:
             paste_shadowed(bg, art_img, (cx, y0 + 106))
         d = ImageDraw.Draw(bg)

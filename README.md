@@ -3,6 +3,10 @@
 Drive an Elgato Stream Deck MK.2 (15 keys) straight over USB on Windows, with no Elgato app. One YAML file defines the pages:
 app launchers, live PC stat tiles, and an animated video-background dashboard.
 
+![Expected layout of the example config: Home, Dashboard, Apps and System pages](docs/preview.png)
+
+The image shows the example layout, one panel per page. Regenerate it with `python preview.py --docs`.
+
 - **Launcher pages**: open apps, URLs and shell commands, and bring the app to the front.
 - **Live tiles**: CPU, RAM, GPU, disk usage, temperatures, network speed, ping, clock.
 - **Animated dashboard**: a looping background drawn across all keys, with stats on top. A hidden corner key cycles backgrounds.
@@ -29,13 +33,46 @@ in the Startup folder.
 Why no Docker image: the driver launches Windows apps, raises their windows, locks the PC and reads Windows CPU, disk and network stats,
 and the deck's USB device is attached to Windows. A Linux container can do none of that, so it runs on the host.
 
-## Configure
-Edit `pages.yaml`; the comments at the top of `pages.example.yaml` describe every option.
-- **Actions**: `goto`, `run`, `url`, `launch`, `brightness`, `cycle_bg`. Add `focus:` to raise a launched app's window.
-- **App logos**: `python extract_icons.py` copies the icon of each shortcut under `paths:` into `assets/icons/`.
-  Without them the buttons use built-in glyphs.
-- **Drives**: list them under `disks:` and use `$(custom:disk_d)` for drive D:.
-- **Preview**: `python preview.py` writes PNGs of every page to `out/` without touching the deck.
+## Customise
+Everything lives in `pages.yaml` (a copy of `pages.example.yaml`). Edit it, then check the result without touching the deck:
+```
+python preview.py        # writes out/preview-<page>.png for every page
+```
+Restart `run.cmd` to apply changes (end `pythonw.exe` in Task Manager first, or restart from a terminal).
+
+**A page** has a `number`, a `name` and a list of `buttons`. `goto: <number>` jumps to a page. The deck is 5 columns by 3 rows,
+so `at: [row, col]` runs from `[0,0]` (top left) to `[2,4]` (bottom right).
+
+**A button** shows `label` (and an optional small `sub` line), an `icon`, and an accent `color` from the `palette:` block.
+It does one thing when pressed:
+
+| Key | Does |
+|---|---|
+| `goto: 3` | switch to page 3 |
+| `launch: steam` | open the shortcut named `steam` under `paths:` (or any file path) |
+| `url: "https://..."` | open a URL, or a URI such as `spotify:` or `steam://...` |
+| `run: "cmd"` | run a shell command |
+| `brightness: 50` | set the deck brightness (0 to 100) |
+| `cycle_bg: true` | next dashboard background |
+| `focus: Name.exe` | with `launch`, `url` or `run`: raise that app's window afterwards (`title:<regex>` matches a window title) |
+| `hidden: true` | no image, but the key still works (handy for corner keys) |
+
+**Icons**: `icon: discord` uses `assets/icons/discord.png` if it exists (`python extract_icons.py` makes one per `paths:` entry).
+Otherwise it uses a built-in glyph of that name (`home`, `lock`, `settings`, `display`, `terminal`, `music`, ... the full list is `GLYPHS` in `render.py`),
+and an unknown name shows a generic app glyph. You can also drop any 256 px PNG into `assets/icons/`.
+
+**Live tiles**: give a button a `value` instead of an icon, such as `value: "$(custom:cpu)%"`. Stats are `cpu`, `ram`, `gpu`, `gpu_temp`, `cpu_temp`,
+`disk_<letter>`, `net_down`, `net_up`, `ping` and `uptime`. `$(internal:time_hm)`, `time_hms`, `date_weekday` and `date_d` give the clock.
+`value2` is a smaller second line, and `sample` / `sample2` are the placeholder text `preview.py` shows.
+
+**Recipes**
+- *Add an app*: add its shortcut under `paths:`, add a button with `launch: <name>` and `focus: <Name.exe>`, run `extract_icons.py`.
+- *Add a stat tile to the Dashboard*: add a `value:` button in the middle columns, then run `python build_cache.py` (tiles are baked into every background).
+- *Change colours*: edit `palette:` and point each button's `color:` at a key.
+- *Add a page*: add a page with a new `number`, a button that does `goto: <number>`, and a Home button on it.
+- *Bind a drive*: add it under `disks:` and use `$(custom:disk_d)`.
+
+The full list of options is also in the comments at the top of `pages.example.yaml`.
 
 ### Backgrounds
 Backgrounds are listed under `panel.backgrounds`. Procedural ones render automatically. For video, put a clip under `video/`
