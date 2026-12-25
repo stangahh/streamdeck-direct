@@ -12,6 +12,7 @@ owner's machine-specific notes and preferences and is not committed.
 - `videoart.py`: turns a video clip into a seamless looping background (crop to the key grid, retime, crossfade the tail into the head, dim).
 - `preview.py`: writes `out/preview-*.png` for every page and background, with no deck needed. Look at them before changing the deck.
 - `extract_icons.py`: copies app icons from the shortcuts under `paths:` into `assets/icons/` (not committed; they are third-party artwork).
+- `setup.ps1` / `run.cmd`: one-step Windows install and launcher. The container question has been settled: not containerised (see README).
 - `sysinfo.py` (GPU, ping, uptime helpers), `actions.py` (button to action), `bench.py` (USB frame-rate benchmark; stop `deck.py` first).
 
 ## Workflow

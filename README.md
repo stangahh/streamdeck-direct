@@ -9,27 +9,25 @@ app launchers, live PC stat tiles, and an animated video-background dashboard.
 - **Plain-text config**: `pages.yaml`, easy to edit by hand or with an AI assistant.
 
 ## Requirements
-- Windows 10/11 and Python 3.11+
+- Windows 10/11 and Python 3.11+ (the `py` launcher)
 - A Stream Deck MK.2 or any 15-key (5x3, 72x72 px) deck. Other sizes are not supported yet.
 - Close the Elgato Stream Deck app, because only one program can use the deck at a time.
 - Optional: [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) for the CPU temperature tile.
 - Optional: an NVIDIA GPU for the GPU tiles (read through `nvidia-smi`).
 
-## Install
+## Install and run
 ```
 git clone <this repo> && cd streamdeck-direct
-python -m pip install -r requirements.txt
+powershell -ExecutionPolicy Bypass -File setup.ps1
+run.cmd
 ```
-Download `hidapi-win.zip` from the [hidapi releases](https://github.com/libusb/hidapi/releases), take `x64/hidapi.dll`
-and put it next to `deck.py`.
+`setup.ps1` creates a virtual environment, installs the dependencies, downloads `hidapi.dll` (checksum verified) and copies
+`pages.example.yaml` to `pages.yaml`. `run.cmd` starts the driver with no console window and logs to `deck.log`.
+On first run it renders the dashboard background, which takes about a minute. To start at login, put a shortcut to `run.cmd`
+in the Startup folder.
 
-## Run
-```
-copy pages.example.yaml pages.yaml
-python deck.py
-```
-`deck.py` writes `deck.log` next to itself. On first run it renders the dashboard background, which takes about a minute.
-For no console window, use `pythonw deck.py`. To start at login, put a shortcut to that command in the Startup folder.
+Why no Docker image: the driver launches Windows apps, raises their windows, locks the PC and reads Windows CPU, disk and network stats,
+and the deck's USB device is attached to Windows. A Linux container can do none of that, so it runs on the host.
 
 ## Configure
 Edit `pages.yaml`; the comments at the top of `pages.example.yaml` describe every option.
